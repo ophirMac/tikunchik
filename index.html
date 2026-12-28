@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>תיקונצ'יק</title>
+<meta name="claude:search" content="A Hebrew, right-to-left prototype of a repair coordinator for small landlords and their tenants. A sign-in page has two buttons, landlord and tenant. The tenant reports a problem through picture tiles and short questions, the landlord approves, asks or declines from one card, and both share a repair log that flags repeat problems. Blue phone-style app with light and dark modes, similar to a maintenance request tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;700&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#10191f);--ink:light-dark(#16232b,#eef3f5);--mute:light-dark(#52626c,#a9b8c1);
+--line:light-dark(#d3dbdf,#33434d);--soft:light-dark(#f0f4f5,#1a272f);
+--blue:light-dark(#1257a6,#8cc1fa);--btn:light-dark(#1257a6,#1f69bd);
+--red:light-dark(#c8281e,#ff938a);--redbg:#c8281e;--ok:light-dark(#1b7a45,#7fd6a3);--yel:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "IBM Plex Sans Hebrew",Arial,sans-serif;overflow-x:clip;padding-bottom:88px}
+h1,h2,h3{font-family:"Secular One",Arial,sans-serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:22px}h2{font-size:32px;margin-bottom:18px}h3{font-size:21px}
+h2:focus{outline:none}p{margin:0 0 12px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:9px 16px}
+button:hover{border-color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{background:#1257a6;color:#fff}
+header.landlord{background:light-dark(#16232b,#263842)}
+.wrap{max-width:680px;margin:auto;padding-inline:16px}
+header .wrap{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;padding-block:14px}
+header small{display:block;font-size:14px;opacity:.9}
+header :focus-visible{outline-color:#fff}
+[hidden]{display:none!important}
+.tools{display:flex;gap:8px;flex:none}
+.tools button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:6px 11px;font-size:15px;font-weight:500;color:#fff;background:rgb(255 255 255/.16);border-color:transparent}
+.tools button:hover{background:rgb(255 255 255/.28)}
+.tools svg{width:21px;height:21px;stroke:currentColor}
+.login{background:light-dark(#1257a6,#0c3563);color:#fff;padding:0}
+.login main{min-height:100vh;min-height:100dvh;max-width:560px;display:flex;flex-direction:column;justify-content:center;padding-block:32px}
+.login h1{font-size:clamp(50px,16vw,76px)}
+.login p{font-size:19px;margin:12px 0 36px}
+.login h2{font-size:23px;margin-bottom:14px}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.doors button{display:grid;justify-items:center;align-content:center;gap:12px;min-height:168px;border:0;border-radius:16px;background:var(--bg);color:var(--ink);font:400 22px "Secular One",Arial,sans-serif}
+.doors button:hover{box-shadow:0 0 0 4px rgb(255 255 255/.45)}
+.doors svg{width:56px;height:56px;stroke-width:1.4}
+.login :focus-visible{outline-color:#fff}
+.login footer{color:#fff;border-color:rgb(255 255 255/.3)}
+main{padding-block:28px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5}
+nav .wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-block:8px}
+nav button{border:0;font-weight:500}
+nav [aria-current=page]{background:var(--soft);color:var(--blue);font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tiles button{display:grid;gap:8px;justify-items:start;align-content:space-between;min-height:100px;text-align:start;padding:14px 16px;font-weight:700;line-height:1.25;background:var(--soft);border-color:transparent}
+.tiles button:hover{border-color:var(--blue)}
+svg{width:34px;height:34px;fill:none;stroke:var(--blue);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.alarm{margin:-6px 0 18px;font-size:16px}.alarm b,.alarm a{color:var(--red);font-weight:700}
+.opts{display:grid;gap:10px}
+.opts button{text-align:start;min-height:58px;font-weight:500}
+.primary{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700;width:100%;min-height:54px}
+.primary:hover{filter:brightness(1.1)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.link{border:0;background:none;color:var(--blue);padding-inline:0;text-decoration:underline;text-underline-offset:4px}
+.demo{border-style:dashed;width:100%;margin-top:10px;color:var(--mute)}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card.emergency{border-color:var(--red)}
+.top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:10px;font-size:15px;color:var(--mute)}
+.pill{border-radius:6px;padding:2px 10px;font-weight:700;background:var(--soft);color:var(--ink)}
+.pill.emergency{background:var(--redbg);color:#fff}.pill.urgent{background:var(--ink);color:var(--bg)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 16px;margin:14px 0}
+dt{color:var(--mute)}dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.box{background:var(--soft);border-radius:10px;padding:14px 16px;margin-block:14px}
+.box p:last-child,.box ul{margin:0}.box ul{padding-inline-start:20px}
+.box.red{background:var(--redbg);color:#fff}.box.red a{color:#fff}
+.box.yel{background:var(--yel);color:#16232b}
+.tel{font-size:28px;font-weight:700;display:inline-block;direction:ltr}
+.field{margin-bottom:16px}.field label{margin:0}
+.meta{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.count{color:var(--mute);font-size:14px;margin-inline-start:auto;margin-top:5px;direction:ltr}
+.err{display:flex;gap:7px;align-items:flex-start;color:var(--red);font-weight:500;margin:10px 0 0;line-height:1.4}
+.err::before{content:"!";flex:none;width:19px;height:19px;border-radius:50%;background:var(--redbg);color:#fff;font-weight:700;font-size:14px;line-height:19px;text-align:center;margin-top:1px}
+.field p.err{margin:8px 0 0}.field.good .err{color:var(--ok)}.field.good .err::before{content:"✓";background:var(--ok);color:var(--bg)}
+.field [aria-invalid=true]{border-color:var(--red)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 20%,transparent)}
+.field.good :is(input,textarea){border-color:var(--ok)!important}
+.sum{border:1.5px solid var(--red);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:500}
+@media(prefers-reduced-motion:no-preference){.nudge{animation:nudge .28s}@keyframes nudge{25%{transform:translateX(5px)}75%{transform:translateX(-5px)}}}
+.photo{max-width:100%;max-height:260px;border-radius:10px;display:block;margin-block:12px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;list-style:none;padding:0;margin:0 0 20px;font-size:15px}
+.steps li{border-top:6px solid var(--line);padding-top:6px;color:var(--mute)}
+.steps .on{border-color:var(--btn);color:var(--ink);font-weight:700}
+label{display:block;font-weight:700;margin-bottom:14px}
+label small,.hint{font-weight:400;color:var(--mute);font-size:15px}
+label.check{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+label.check input{width:22px;height:22px;flex:none;margin:2px 0 0}
+input:not([type=checkbox]),textarea,select{display:block;width:100%;min-height:48px;margin-top:6px;border:1.5px solid light-dark(#7c8b94,#6d7f8a);border-radius:10px;background:var(--bg);padding:10px 12px;font-weight:400}
+.open{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:start;margin-bottom:10px;align-items:center}
+.open span:last-child{color:var(--mute);font-size:15px}
+.svc{display:block;width:100%;text-align:start;padding:16px 18px;margin-bottom:12px;border-radius:14px}
+.svc[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 1.5px var(--blue)}
+.svc .name{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.svc b{font:400 20px "Secular One",Arial,sans-serif}
+.line{display:flex;margin:14px 0 4px}
+.line span{flex:1;font-size:14px;line-height:1.35;position:relative;padding-top:22px;padding-inline-end:8px;overflow-wrap:anywhere}
+.line span::before{content:"";position:absolute;top:0;inset-inline-start:0;width:14px;height:14px;border-radius:50%;background:var(--blue);z-index:1}
+.line span.now::before{background:var(--bg);border:4px solid var(--blue)}
+.line span:not(:last-child)::after{content:"";position:absolute;top:6px;inset-inline:0;height:2px;background:var(--line)}
+.flag{display:block;background:var(--yel);color:#16232b;border-radius:8px;padding:8px 12px;margin-top:12px;font-weight:700;font-size:15px}
+.flag ul{margin:6px 0 0;padding-inline-start:20px;font-weight:500}
+.log{list-style:none;padding:0;margin:18px 0}
+.log li{border-top:1px solid var(--line);padding:13px 0;overflow-wrap:anywhere}
+.log small{color:var(--mute);font-size:14px;display:block}
+.log img{max-height:110px}
+.cost{font-weight:700;color:var(--blue)}
+footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px;margin-top:36px}
+footer button{font-size:14px;min-height:44px}
+#toast{position:fixed;bottom:84px;inset-inline:16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#16232b;color:#fff;border:1px solid #52626c;border-radius:10px;padding:11px 18px;z-index:9}
+#toast:empty{display:none}
+section+section{margin-top:34px}
+@media(min-width:620px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header id="head"><div class="wrap"><div><h1>תיקונצ'יק</h1><small id="who"></small></div>
+<div class="tools"><button id="theme" data-a="theme"></button><button id="out" data-a="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M11 8l-4 4 4 4M7 12h9"/></svg>יציאה</button></div></div></header>
+<main class="wrap" id="app"></main>
+<nav aria-label="ניווט"><div class="wrap" id="nav"></div></nav>
+<div id="toast" role="status"></div>
+<script>
+{
+const KEY='repair-coordinator-v1',MIN=6e4,DAY=864e5,WAIT=20*MIN;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+/* ---------- what can break, and what we ask ---------- */
+const SINCE={k:'since',l:'ממתי',q:'ממתי זה קורה?',o:['היום','מאתמול','כמה ימים','יותר משבוע']};
+const TYPES={
+leak:{t:'נזילת מים',i:'<path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.500 10 12 3 12 3z"/><path d="M9 15a3 3 0 0 0 3 3"/>',qs:[
+ {k:'where',l:'מיקום',q:'מאיפה המים מגיעים?',o:['מתחת לכיור במטבח','חדר האמבטיה','ברז מכונת הכביסה','התקרה','דוד המים','מקום אחר']},
+ {k:'flow',l:'כמות',q:'כמה מים יש?',o:['טפטוף','זרימה שלא נפסקת','המים מתפשטים בדירה']},SINCE]},
+boiler:{t:'דוד ומים חמים',i:'<rect x="6" y="2.500" width="12" height="15" rx="4"/><path d="M9 17.500V21M15 17.500V21M9.500 11.500c0-2 2.500-2.500 2.500-5 2 1.500 2.800 3 2.800 4.600a2.700 2.700 0 0 1-5.300.4z"/>',qs:[
+ {k:'what',l:'מה קורה',q:'מה קורה עם הדוד?',o:['אין מים חמים','המים פושרים','הדוד דולף']},
+ {k:'kind',l:'סוג הדוד',q:'איזה דוד יש בדירה?',o:['דוד שמש','דוד חשמל','דוד גז','לא יודעים']},SINCE]},
+power:{t:'חשמל ותאורה',i:'<path d="M13 2 5 13.500h6L10 22l8.500-12H12.500z"/>',qs:[
+ {k:'what',l:'מה קורה',q:'מה לא עובד?',o:['אין חשמל בכל הדירה','אין חשמל בחלק מהדירה','ניצוצות או ריח שרוף','שקע או מתג לא עובד','נורה נשרפה']},
+ {k:'fuse',l:'לוח החשמל',q:'מה מצב המפסקים בלוח החשמל?',o:['מפסק אחד למטה','הכול למעלה','לא בדקנו'],if:a=>/אין חשמל/.test(a.what)},SINCE]},
+lock:{t:'דלת ומפתחות',i:'<rect x="5" y="10.500" width="14" height="10.500" rx="2"/><path d="M8 10.500V7a4 4 0 0 1 8 0v3.500M12 14.500v2.500"/>',qs:[
+ {k:'what',l:'מה קורה',q:'מה קרה?',o:['הדלת לא ננעלת','הדלת לא נפתחת','המפתח אבד','האינטרקום לא עובד']},
+ {k:'in',l:'כניסה לדירה',q:'אפשר להיכנס לדירה עכשיו?',o:['כן','לא, אנחנו בחוץ'],if:a=>!/אינטרקום/.test(a.what)},SINCE]},
+drain:{t:'סתימה או אסלה',i:'<path d="M3 5h18c0 4.500-3 7-7 7h-4C6 12 3 9.500 3 5zM12 12v5a2 2 0 0 0 4 0 2 2 0 0 1 4 0v4"/>',qs:[
+ {k:'where',l:'מיקום',q:'איפה הבעיה?',o:['מקלחת','אסלה','כיור במטבח','כיור באמבטיה']},
+ {k:'what',l:'מה קורה',q:'מה קורה למים?',o:['יורדים לאט','לא יורדים בכלל','עולים וגולשים החוצה','ממשיכים לזרום בלי הפסקה']},SINCE]},
+device:{t:'מזגן ומכשירים',i:'<rect x="2.500" y="5" width="19" height="8" rx="2"/><path d="M6 10h12M7 16.500c0 1.500-1 1.500-1 3M12 16.500c0 1.500-1 1.500-1 3M17 16.500c0 1.500-1 1.500-1 3"/>',qs:[
+ {k:'where',l:'מכשיר',q:'איזה מכשיר התקלקל?',o:['מזגן','תנור','מקרר','מכונת כביסה','מכשיר אחר']},
+ {k:'what',l:'מה קורה',q:'מה קורה כשמפעילים אותו?',o:['לא נדלק','נדלק, אבל לא מקרר או מחמם','עושה רעש','דולף','ריח שרוף או ניצוצות']},
+ {k:'model',l:'דגם',q:'מה כתוב על מדבקת הדגם?',text:1,h:'המדבקה נמצאת בדרך כלל בצד המכשיר או מאחורי הדלת. הדגם עוזר לטכנאי להגיע עם החלק הנכון.',skip:'לא מצאנו את הדגם',e:'כתבו את הדגם, או בחרו ״לא מצאנו את הדגם״.'},SINCE]},
+mold:{t:'עובש ורטיבות',i:'<path d="M3 4h18v16H3z"/><circle cx="9" cy="10" r="2.500"/><circle cx="14.500" cy="14" r="2"/><circle cx="15" cy="8.500" r="1"/><path d="M8 16h.01"/>',qs:[
+ {k:'where',l:'מיקום',q:'איפה רואים את העובש?',o:['חדר שינה','סלון','חדר האמבטיה','מטבח','חדר אחר']},
+ {k:'size',l:'גודל',q:'מה גודל הכתם?',o:['עד גודל של כף יד','עד גודל של דלת','יותר מזה']},
+ {k:'near',l:'ליד',q:'מה נמצא ליד הכתם?',o:['קיר חיצוני','חלון','צינור או חדר רחצה','לא יודעים']},SINCE]},
+other:{t:'משהו אחר',i:'<circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',qs:[
+ {k:'what',l:'התקלה',q:'מה קרה, ואיפה בדירה?',text:1,h:'לדוגמה: התריס בסלון נתקע באמצע.',e:'כתבו בכמה מילים מה קרה.'},
+ {k:'risk',l:'מצב',q:'האם המצב מסוכן או מחמיר?',o:['לא','מחמיר','כן, יש סכנה']},SINCE]}
+};
+const PROS={plumber:['יוסי, אינסטלטור','050-555-0142'],electrician:['דנה, חשמלאית','050-555-0167'],locksmith:['אבי, מנעולן','050-555-0118'],general:['רמי, איש תחזוקה','050-555-0183']};
+const U={emergency:'חירום',urgent:'דחוף',normal:'רגיל'};
+const ST={waiting:'ממתין לבעל הדירה',scheduled:'נקבע ביקור',fixed:'תוקן',declined:'לא אושר'};
+
+const questions=d=>TYPES[d.type].qs.filter(q=>!q.if||q.if(d.a));
+function urgency(t,a){
+ if(t==='leak')return a.flow!=='טפטוף'?'emergency':/התקרה|דוד/.test(a.where)?'urgent':'normal';
+ if(t==='boiler')return a.what==='המים פושרים'?'normal':'urgent';
+ if(t==='power')return /אין חשמל|ניצוצות/.test(a.what)?'emergency':'normal';
+ if(t==='lock')return /הדלת לא/.test(a.what)||/בחוץ/.test(a.in)?'emergency':/המפתח/.test(a.what)?'urgent':'normal';
+ if(t==='drain')return /גולשים/.test(a.what)?'emergency':/בלי הפסקה/.test(a.what)||(a.where==='אסלה'&&/בכלל/.test(a.what))?'urgent':'normal';
+ if(t==='device')return /שרוף/.test(a.what)?'emergency':'normal';
+ if(t==='other')return a.risk==='לא'?'normal':a.risk==='מחמיר'?'urgent':'emergency';
+ return 'normal';
+}
+const byTenant=(t,a)=>a.what==='נורה נשרפה'||a.what==='המפתח אבד';
+function itemOf(t,a){
+ if(t==='boiler'||a.where==='דוד המים')return 'דוד המים';
+ if(t==='leak')return a.where==='התקרה'?'תקרה':'צנרת: '+a.where;
+ if(t==='power')return a.what==='נורה נשרפה'?'תאורה':'חשמל';
+ if(t==='lock')return /אינטרקום/.test(a.what)?'אינטרקום':'דלת הכניסה';
+ if(t==='drain')return 'ניקוז: '+a.where;
+ if(t==='device')return a.where;
+ if(t==='mold')return 'עובש: '+a.where;
+ return 'משהו אחר';
+}
+function titleOf(t,a){
+ return {leak:()=>'נזילה: '+a.where,drain:()=>a.where+': המים '+a.what,device:()=>a.where+': '+a.what,mold:()=>'עובש: '+a.where}[t]?.()??a.what;
+}
+const trade=(t,a)=>/^(leak|boiler|drain)$/.test(t)?'plumber':t==='power'||/שרוף/.test(a.what)?'electrician':t==='lock'?'locksmith':'general';
+function advice(t,a){
+ const wet='אם יש מים ליד שקע, מנורה או לוח החשמל, התרחקו ואל תיגעו בהם.';
+ if(t==='leak')return [a.where==='התקרה'?'בקשו מהשכנים למעלה לסגור את ברז המים הראשי שלהם.':'סגרו את ברז המים הקרוב. אם זה לא עוזר, סגרו את הברז הראשי של הדירה.','הניחו דלי והרחיקו חפצים מהמים.',wet];
+ if(t==='boiler')return a.what==='הדוד דולף'?['כבו את מתג הדוד.','הניחו דלי מתחת לנזילה, אם אפשר להגיע אליה בבטחה.',wet]:['בדקו שמתג הדוד דולק.','אל תפתחו את הדוד או את מכסה החשמל שלו.'];
+ if(t==='power')return /נורה/.test(a.what)?['כבו את המתג וחכו שהנורה תתקרר לפני שמחליפים אותה.']:/ניצוצות/.test(a.what)?['אל תיגעו בשקע או במכשיר.','אם אפשר להגיע ללוח החשמל בבטחה, הורידו את המפסק הראשי.','אם יש עשן או אש, צאו והתקשרו 102.']:['בדקו אם גם לשכנים אין חשמל. אם כן, התקשרו לחברת החשמל, 103.','אם מפסק קופץ שוב, השאירו אותו למטה.'];
+ if(t==='lock')return /הדלת לא/.test(a.what)?['אל תפעילו כוח על המפתח, כדי שלא יישבר.','אם אתם לא מרגישים בטוחים, התקשרו 100.']:/המפתח/.test(a.what)?['בדקו אם למישהו קרוב יש מפתח נוסף.']:[];
+ if(t==='drain')return ['אל תשפכו עוד מים עד לתיקון.',...(a.where==='אסלה'?['סגרו את הברז הקטן ליד האסלה.']:[]),'אל תערבבו חומרים לפתיחת סתימות.'];
+ if(t==='device')return ['כבו את המכשיר ואל תשתמשו בו עד לבדיקה.',...(/שרוף/.test(a.what)?['אם יש עשן או אש, צאו והתקשרו 102.']:[])];
+ if(t==='mold')return ['אווררו את החדר והרחיקו רהיטים מהקיר.','אל תצבעו מעל הכתם. קודם צריך למצוא מאיפה מגיעה הרטיבות.'];
+ return a.risk==='כן, יש סכנה'?['התרחקו מהמקום. אם יש סכנת חיים, התקשרו 100, 101 או 102.']:[];
+}
+
+/* ---------- sample data and storage ---------- */
+function sample(){
+ const n=Date.now(),S={v:2,role:null,tab:'main',open:null,draft:null,form:null,fv:{},filter:'',skew:0,reps:[],ev:[]};
+ const past=(id,days,type,a,cause,fix,cost)=>{
+  const at=n-days*DAY;
+  S.reps.push({id,type,a,at,wait:at,status:'fixed',cause,fix,cost,ok:true,fixedAt:at+2*DAY});
+  S.ev.push({rid:id,at,who:'tenant',x:'דיווח: '+titleOf(type,a)},{rid:id,at:at+2*DAY,who:'landlord',x:'תוקן. סיבה: '+cause+'. מה נעשה: '+fix+'.',cost});
+ };
+ past(1,290,'boiler',{what:'הדוד דולף',kind:'דוד שמש',since:'היום'},'לא נבדקה','איטום זמני',400);
+ past(2,240,'drain',{where:'מקלחת',what:'לא יורדים בכלל',since:'מאתמול'},'שיער בניקוז','פתיחת סתימה',300);
+ past(3,170,'device',{where:'תנור',what:'נדלק, אבל לא מקרר או מחמם',model:'לא מצאנו את הדגם',since:'כמה ימים'},'גוף חימום שרוף','החלפת גוף חימום',700);
+ past(4,120,'boiler',{what:'הדוד דולף',kind:'דוד שמש',since:'מאתמול'},'לא נבדקה','איטום זמני',400);
+ past(5,95,'drain',{where:'מקלחת',what:'יורדים לאט',since:'יותר משבוע'},'שיער בניקוז','פתיחת סתימה',300);
+ const a={where:'מקלחת',what:'לא יורדים בכלל',since:'מאתמול'};
+ S.reps.push({id:6,type:'drain',a,at:n-95*MIN,wait:n-95*MIN,status:'waiting'});
+ S.ev.push({rid:6,at:n-95*MIN,who:'tenant',x:'דיווח: '+titleOf('drain',a)});
+ return S;
+}
+let S;
+const load=()=>{try{const x=JSON.parse(localStorage.getItem(KEY));if(x?.reps)return x}catch{}};
+let warned=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{if(!warned){warned=true;toast('הדפדפן לא מאפשר שמירה. הנתונים יימחקו כשהדף ייסגר.')}}};
+const now=()=>Date.now()+S.skew;
+const log=(r,who,x,o={})=>S.ev.push({rid:r?.id,item:r?null:o.item,at:o.at??now(),who,x,...o});
+let tt;const toast=x=>{$('toast').textContent=x;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',3500)};
+
+/* ---------- helpers ---------- */
+const rep=id=>S.reps.find(r=>r.id===+id);
+const item=r=>itemOf(r.type,r.a),title=r=>titleOf(r.type,r.a),urg=r=>urgency(r.type,r.a),pro=r=>PROS[trade(r.type,r.a)];
+const sameItem=k=>/אחר$/.test(k)?[]:S.reps.filter(r=>item(r)===k&&r.status!=='declined'&&r.at>now()-365*DAY).sort((a,b)=>a.at-b.at);
+const nth=r=>sameItem(item(r)).filter(x=>x.at<=r.at).length;
+const day=t=>new Date(t).toLocaleDateString('he-IL',{day:'numeric',month:'short'});
+const clock=t=>new Date(t).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+const stamp=t=>new Date(t).toLocaleDateString('he-IL',{day:'numeric',month:'short',year:'numeric'})+', '+clock(t);
+const rtf=new Intl.RelativeTimeFormat('he',{numeric:'always'});
+const ago=t=>{const m=Math.round((now()-t)/MIN);return (m<1?'עכשיו':m<60?rtf.format(-m,'minute'):m<1440?rtf.format(-Math.round(m/60),'hour'):rtf.format(-Math.round(m/1440),'day')).replace(/ \(\d+\)/,'')};
+const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const money=n=>'₪'+Number(n).toLocaleString('he-IL');
+const fv=(k,d='')=>esc(S.fv[k]??d);
+const pill=r=>`<span class="pill ${urg(r)}">${U[urg(r)]}</span>`;
+const answers=(t,a)=>TYPES[t].qs.filter(q=>a[q.k]).map(q=>`<dt>${q.l}</dt><dd>${esc(a[q.k])}</dd>`).join('');
+const photo=p=>p?`<img class="photo" src="${esc(p)}" alt="תמונה של התקלה">`:'';
+const repeat=n=>n>=3?`תקלה שחזרה ${n} פעמים בשנה. כדאי למצוא את הסיבה לפני שמתקנים שוב.`:n===2?'פעם שנייה בשנה האחרונה.':'';
+const list=x=>x.length?`<ul>${x.map(y=>`<li>${esc(y)}</li>`).join('')}</ul>`:'';
+
+function tick(){
+ for(const r of S.reps)if(r.status==='waiting'&&urg(r)==='emergency'&&!r.ask&&!r.unlocked&&now()>=r.wait+WAIT){
+  r.unlocked=true;log(r,'system','לא התקבלה תשובה תוך 20 דקות. השוכר קיבל את המספר של '+pro(r)[0]+'.',{at:r.wait+WAIT});
+ }
+}
+
+/* ---------- fields and validation ---------- */
+const field=(n,label,{max=300,def='',type='area',attr=''}={})=>`<div class="field"><label for="${n}">${label}</label>${type==='area'?
+ `<textarea id="${n}" name="${n}" rows="2" maxlength="${max}" aria-describedby="${n}-err">${fv(n,def)}</textarea>`:
+ `<input id="${n}" name="${n}" type="${type}" ${type==='text'?`maxlength="${max}"`:''} ${attr} aria-describedby="${n}-err" value="${fv(n,def)}">`}
+ <div class="meta"><p class="err" id="${n}-err" hidden></p>${type==='area'?`<span class="count">${String(S.fv[n]??def??'').length}/${max}</span>`:''}</div></div>`;
+const need=(m,min=2)=>v=>!v?m:v.length<min?`כתבו לפחות ${min===2?'שני':min} תווים.`:'';
+const num=v=>v.replace(/[,\s₪]/g,'');
+const RULE={
+ answer:v=>{const q=questions(S.draft)[S.draft.step];return need(q.e,q.k==='what'?5:2)(v)},
+ reply:need('כתבו תשובה לבעל הדירה.',1),
+ pro:need('כתבו מי מגיע לתקן.'),
+ date:v=>!v?'בחרו יום לביקור.':v<iso(now())?'היום הזה כבר עבר. בחרו את היום או יום מאוחר יותר.':v>iso(now()+180*DAY)?'בחרו יום בחצי השנה הקרובה.':'',
+ ask:need('כתבו את השאלה לשוכר.',3),
+ reason:need('כתבו סיבה, כדי שהשוכר יבין את ההחלטה.',3),
+ cause:need('כתבו מה גרם לתקלה. זה יעזור אם היא תחזור.'),
+ fix:need('כתבו מה תוקן או הוחלף.'),
+ cost:v=>{const n=num(v);return !n?'כתבו כמה זה עלה. אם לא היה תשלום, כתבו 0.':/^-/.test(n)?'המחיר לא יכול להיות שלילי.':!/^\d+(\.\d{1,2})?$/.test(n)?'כתבו מספר בלבד, לדוגמה 350.':+n>1e6?'המחיר גבוה מדי. בדקו שלא נוספה ספרה.':''},
+ entry:need('כתבו את ההערה לפני ההוספה.')
+};
+function mark(el,m,good){
+ const e=$(el.id+'-err'),f=el.closest('.field');if(!e)return;
+ f.classList.toggle('good',!m&&!!good);
+ if(m)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');
+ e.textContent=m||(good?'נראה טוב':'');e.hidden=!e.textContent;
+}
+const left=n=>n===1?'נשאר שדה אחד להשלמה.':`נשארו ${n===2?'שני':n} שדות להשלמה.`;
+function check(f){
+ const bad=[...f.elements].filter(el=>RULE[el.name]&&(m=>(mark(el,m),m))(RULE[el.name](el.value.trim())));
+ f.querySelector('.sum')?.remove();
+ if(!bad.length)return true;
+ if(bad.length>1){const p=document.createElement('p');p.className='sum';p.setAttribute('role','alert');p.textContent=left(bad.length);f.querySelector('.primary').before(p)}
+ bad[0].focus();const w=bad[0].closest('.field');w.classList.remove('nudge');void w.offsetWidth;w.classList.add('nudge');
+ return false;
+}
+
+/* ---------- sign in ---------- */
+const DOOR={landlord:['בעל הדירה','<path d="M3.500 11 12 4l8.500 7M6 9.500V20h12V9.500"/><circle cx="10.500" cy="14" r="1.800"/><path d="M12.300 14H16v1.800M14.300 14v1.300"/>'],tenant:['שוכר','<path d="M6 21V3.500h12V21M3.500 21h17"/><circle cx="15" cy="12.500" r=".6"/><path d="M9 7h6"/>']};
+const loginView=()=>`<h1>תיקונצ'יק</h1><p>משהו התקלקל בדירה? מדווחים, מאשרים ועוקבים במקום אחד.</p><h2 tabindex="-1">מי נכנס?</h2>
+ <div class="doors">${Object.entries(DOOR).map(([k,[t,i]])=>`<button data-a="login" data-v="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg>${t}</button>`).join('')}</div>
+ <footer>אב טיפוס להדגמה, לכן אין צורך בסיסמה. אל תכניסו פרטים אמיתיים.</footer>`;
+
+/* ---------- tenant ---------- */
+function tenantHome(){
+ const open=S.reps.filter(r=>r.status==='waiting'||r.status==='scheduled'||(r.status!=='waiting'&&!r.ok&&r.status==='fixed')||(r.status==='declined'&&!r.ok)).sort((a,b)=>b.at-a.at);
+ return `<section><h2 tabindex="-1">מה התקלקל?</h2><p class="alarm"><b>ריח גז, אש או סכנת חיים?</b> צאו מהדירה והתקשרו <a href="tel:102">102</a>.</p><div class="tiles">${Object.entries(TYPES).map(([k,t])=>`<button data-a="start" data-v="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${t.i}</svg>${t.t}</button>`).join('')}</div></section>
+ ${open.length?`<section><h3 style="margin-bottom:12px">דיווחים פתוחים</h3>${open.map(r=>`<button class="open" data-a="open" data-v="${r.id}"><span><b>${esc(title(r))}</b></span><span>${r.ask?'יש שאלה אליכם':ST[r.status]}</span></button>`).join('')}</section>`:''}`;
+}
+function tenantFlow(){
+ const d=S.draft,qs=questions(d),n=d.step;
+ const back=`<button class="link" data-a="back">חזרה</button>`;
+ if(n<qs.length){
+  const q=qs[n];
+  return `${back}<p class="hint">שאלה ${n+1} מתוך ${qs.length}</p><h2 tabindex="-1">${q.q}</h2>`+(q.text?
+  `<form data-f="text" novalidate>${field('answer',q.l,{max:200,def:d.a[q.k]===q.skip?'':d.a[q.k]})}<p class="hint">${q.h}</p><button class="primary">המשך</button></form>${q.skip?`<button style="width:100%;margin-top:10px" data-a="answer" data-v="${q.skip}">${q.skip}</button>`:''}`:
+  `<div class="opts">${q.o.map(o=>`<button data-a="answer" data-v="${esc(o)}">${o}</button>`).join('')}</div>`);
+ }
+ if(n===qs.length)return `${back}<h2 tabindex="-1">רוצים להוסיף תמונה?</h2><p>תמונה עוזרת להבין את התקלה ולהגיע עם הציוד הנכון. אפשר גם להמשיך בלי.</p>
+  <div class="field"><label for="pic">תמונה <small>(לא חובה)</small><input type="file" id="pic" accept="image/*" aria-describedby="pic-err"></label><p class="err" id="pic-err" hidden></p></div>${photo(d.photo)}${d.photo?'<button class="link" data-a="nopic">הסרת התמונה</button>':''}
+  <form data-f="note" novalidate>${field('note','עוד משהו שחשוב לדעת? <small>(לא חובה)</small>',{max:400,def:d.note})}<button class="primary">המשך</button></form>`;
+ const u=urgency(d.type,d.a);
+ return `${back}<h2 tabindex="-1">הכול נכון?</h2><div class="card"><div class="top"><span class="pill ${u}">${U[u]}</span></div><h3>${esc(titleOf(d.type,d.a))}</h3><dl>${answers(d.type,d.a)}${d.note?`<dt>הערה</dt><dd>${esc(d.note)}</dd>`:''}</dl>${photo(d.photo)}</div>
+ ${byTenant(d.type,d.a)?'<div class="box yel"><p><b>כנראה שזה באחריות השוכר.</b> לפי החוזה לדוגמה, נורות ומפתחות שאבדו הם באחריותכם. אפשר עדיין לשלוח לבעל הדירה.</p></div>':''}
+ <button class="primary" data-a="send">שליחה לבעל הדירה</button>`;
+}
+function tenantRep(r){
+ const i={waiting:0,scheduled:1,fixed:2}[r.status],u=urg(r),adv=advice(r.type,r.a),left=Math.ceil((r.wait+WAIT-now())/MIN),p=pro(r);
+ let x='';
+ if(r.status==='waiting'){
+  if(r.ask)x+=`<div class="box"><p><b>שאלה מבעל הדירה:</b> ${esc(r.ask)}</p></div><form data-f="reply" data-id="${r.id}" novalidate>${field('reply','התשובה שלכם',{max:400})}<button class="primary">שליחת תשובה</button></form>`;
+  else if(u==='emergency'&&r.unlocked)x+=`<div class="box red"><p><b>בעל הדירה לא ענה. אפשר להתקשר עכשיו:</b></p><p>${p[0]}<br><a class="tel" href="tel:${p[1]}">${p[1]}</a></p><p>אמרו לאיש המקצוע: ״רק לעצור את הנזק. כל עבודה נוספת דורשת אישור של בעל הדירה.״</p></div><button class="primary" data-a="called" data-v="${r.id}">התקשרתי, איש המקצוע בדרך</button>`;
+  else if(u==='emergency')x+=`<div class="box"><p><b>בעל הדירה קיבל את הדיווח.</b> אם לא תתקבל תשובה בתוך ${left===1?'דקה':left+' דקות'}, יופיע כאן מספר של איש מקצוע שהוא בחר מראש.</p></div><button class="demo" data-a="skip">הדגמה: דילוג של 20 דקות קדימה</button>`;
+  else x+=`<div class="box"><p>הדיווח מחכה להחלטה של בעל הדירה.</p></div>`;
+ }
+ if(r.status==='scheduled')x+=`<div class="box"><p><b>${esc(r.pro)}</b><br>${esc(r.when)}</p></div>`;
+ if(r.status==='fixed')x+=`<div class="box"><p><b>סיבה:</b> ${esc(r.cause)}<br><b>מה נעשה:</b> ${esc(r.fix)}</p></div>${r.ok?'':`<div class="row"><button class="primary" data-a="works" data-v="${r.id}">הכול עובד</button><button data-a="broken" data-v="${r.id}">עדיין לא תקין</button></div>`}`;
+ if(r.status==='declined')x+=`<div class="box"><p><b>לא אושר.</b> ${esc(r.reason)}</p></div>${r.ok?'':`<button data-a="works" data-v="${r.id}">הבנתי</button>`}`;
+ return `<button class="link" data-a="home">חזרה</button><h2 tabindex="-1">${esc(title(r))}</h2>
+ ${r.status==='declined'?'':`<ol class="steps">${['waiting','scheduled','fixed'].map((s,j)=>`<li class="${j<=i?'on':''}">${ST[s]}</li>`).join('')}</ol>`}${x}
+ ${/waiting|scheduled/.test(r.status)&&adv.length?`<h3 style="margin-top:26px">מה לעשות עד אז</h3><div class="box">${list(adv)}</div>`:''}
+ <h3 style="margin-top:26px">פרטי הדיווח</h3><dl>${answers(r.type,r.a)}${r.note?`<dt>הערה</dt><dd>${esc(r.note)}</dd>`:''}</dl>${photo(r.photo)}`;
+}
+
+/* ---------- landlord ---------- */
+function form(r){
+ const f=S.form;if(f?.id!==r.id)return '';
+ const cancel='<button type="button" class="link" data-a="cancel">ביטול</button>';
+ if(f.k==='approve')return `<form data-f="approve" data-id="${r.id}" class="box" novalidate>${field('pro','מי מגיע?',{type:'text',max:80,def:pro(r)[0]})}
+ ${field('date','באיזה יום?',{type:'date',attr:`min="${iso(now())}"`,def:iso(now()+(urg(r)==='emergency'?0:DAY))})}
+ <label for="hour">באיזו שעה?<select id="hour" name="hour">${['בהקדם האפשרי','08:00 עד 12:00','12:00 עד 16:00','16:00 עד 20:00'].map((h,i)=>`<option ${(S.fv.hour??(urg(r)==='emergency'?'בהקדם האפשרי':'08:00 עד 12:00'))===h?'selected':''}>${h}</option>`).join('')}</select></label>
+ ${nth(r)>=3?`<label class="check" for="cause1"><input type="checkbox" id="cause1" name="find" ${S.fv.find===false?'':'checked'}>לבקש למצוא את הסיבה, ולא רק לתקן זמנית</label>`:''}<button class="primary">אישור וקביעת ביקור</button>${cancel}</form>`;
+ if(f.k==='ask')return `<form data-f="ask" data-id="${r.id}" class="box" novalidate>${field('ask','מה חשוב לכם לדעת?')}<button class="primary">שליחת שאלה</button>${cancel}</form>`;
+ if(f.k==='decline')return `<form data-f="decline" data-id="${r.id}" class="box" novalidate>${field('reason','סיבה <small>(השוכר יראה אותה)</small>',{def:byTenant(r.type,r.a)?'לפי החוזה, התיקון באחריות השוכר.':''})}<button class="primary">${byTenant(r.type,r.a)?'החזרה לשוכר':'דחיית הדיווח'}</button>${cancel}</form>`;
+ return `<form data-f="close" data-id="${r.id}" class="box" novalidate>${field('cause','מה הייתה הסיבה?',{type:'text',max:150})}${field('fix','מה נעשה?',{type:'text',max:150})}${field('cost','כמה זה עלה, בשקלים? <small>(רק אתם רואים את המחיר)</small>',{type:'text',max:12,attr:'inputmode="decimal"'})}<button class="primary">סגירת התיקון</button>${cancel}</form>`;
+}
+function landlordCard(r){
+ const u=urg(r),n=nth(r),mine=byTenant(r.type,r.a),b=(k,t,c='')=>`<button class="${c}" data-a="form" data-k="${k}" data-v="${r.id}">${t}</button>`;
+ let act='';
+ if(S.form?.id===r.id)act=form(r);
+ else if(r.status==='waiting')act=r.ask?`<div class="box"><p><b>שאלתם:</b> ${esc(r.ask)}<br>מחכים לתשובה מהשוכר.</p></div>${b('approve','אישור התיקון','primary')}<div class="row">${b('ask','שאלה נוספת')}${b('decline','דחייה')}</div>`:
+  mine?`${b('decline','החזרה לשוכר','primary')}<div class="row">${b('ask','שאלה לשוכר')}${b('approve','אישור בכל זאת')}</div>`:
+  `${b('approve','אישור התיקון','primary')}<div class="row">${b('ask','שאלה לשוכר')}${b('decline','דחייה')}</div>`;
+ else act=`<div class="box"><p><b>${esc(r.pro)}</b><br>${esc(r.when)}</p></div>${r.sos?`<div class="box yel"><p><b>השוכר התקשר לאיש הקשר לחירום.</b> הוא התבקש רק לעצור את הנזק. כל עבודה נוספת מחכה לאישור שלכם.</p></div>${b('approve','אישור התיקון המלא','primary')}<div class="row">${b('close','סגירת התיקון')}</div>`:b('close','סגירת התיקון','primary')}`;
+ return `<article class="card ${u}"><div class="top">${pill(r)}<span>${ago(r.at)}</span></div><h3>${esc(title(r))}</h3>
+ <dl>${answers(r.type,r.a)}${r.note?`<dt>הערה</dt><dd>${esc(r.note)}</dd>`:''}${r.reply?`<dt>תשובת השוכר</dt><dd>${esc(r.reply)}</dd>`:''}<dt>אחריות</dt><dd>${mine?'כנראה השוכר, לפי החוזה לדוגמה':'כנראה בעל הדירה'}</dd></dl>${photo(r.photo)}
+ ${n>1?`<div class="flag">${repeat(n)}<ul>${sameItem(item(r)).filter(x=>x.at<r.at).map(x=>`<li>${day(x.at)}: ${x.status==='fixed'?esc(x.fix)+(x.cost!=null?', '+money(x.cost):''):ST[x.status]}</li>`).join('')}</ul></div>`:''}
+ ${r.status==='waiting'&&u==='emergency'&&!r.ask?`<div class="box"><p>${r.unlocked?`השוכר קיבל את המספר של ${pro(r)[0]}, כי לא עניתם תוך 20 דקות.`:`אם לא תענו עד ${clock(r.wait+WAIT)}, השוכר יקבל את המספר של ${pro(r)[0]}.`}</p></div>`:''}
+ <div style="margin-top:14px">${act}</div></article>`;
+}
+function landlordHome(){
+ const rank={emergency:0,urgent:1,normal:2},by=s=>S.reps.filter(r=>r.status===s).sort((a,b)=>rank[urg(a)]-rank[urg(b)]||a.at-b.at),w=by('waiting'),s=by('scheduled');
+ return `<section><h2 tabindex="-1">${w.length?'מחכה להחלטה שלכם':'אין דיווחים שמחכים לכם'}</h2>${w.map(landlordCard).join('')||'<p>דיווח חדש מהשוכר יופיע כאן.</p>'}</section>${s.length?`<section><h3 style="margin-bottom:12px">ביקורים שנקבעו</h3>${s.map(landlordCard).join('')}</section>`:''}`;
+}
+
+/* ---------- shared log ---------- */
+function logView(){
+ const L=S.role==='landlord',items=[...new Set(S.reps.filter(r=>r.status!=='declined').map(item))].map(k=>({k,rs:S.reps.filter(r=>item(r)===k&&r.status!=='declined').sort((a,b)=>a.at-b.at),n:sameItem(k).length})).sort((a,b)=>b.n-a.n||b.rs.at(-1).at-a.rs.at(-1).at);
+ const year=S.reps.filter(r=>r.cost!=null&&r.at>now()-365*DAY).reduce((s,r)=>s+r.cost,0);
+ const ev=S.ev.filter(e=>!S.filter||(e.rid?item(rep(e.rid)):e.item)===S.filter).sort((a,b)=>b.at-a.at);
+ const who={tenant:'שוכר',landlord:'בעל הדירה',system:'המערכת'};
+ return `<section><h2 tabindex="-1">יומן התיקונים</h2>${L?`<p>הוצאות ב־12 החודשים האחרונים: <span class="cost">${money(year)}</span>. השוכר לא רואה מחירים.</p>`:''}
+ ${items.map(({k,rs,n})=>`<button class="svc" data-a="filter" data-v="${esc(k)}" aria-pressed="${S.filter===k}"><span class="name"><b>${esc(k)}</b>${L?`<span class="cost">${money(rs.reduce((s,r)=>s+(r.cost||0),0))}</span>`:''}</span>
+ <span class="line">${rs.slice(-4).map(r=>`<span class="${r.status==='fixed'?'':'now'}">${day(r.at)}<br>${r.status==='fixed'?esc(r.fix):ST[r.status]}</span>`).join('')}</span>${n>1?`<span class="flag">${repeat(n)}</span>`:''}</button>`).join('')}</section>
+ <section><h3>${S.filter?'כל מה שקרה: '+esc(S.filter):'כל מה שקרה בדירה'}</h3>${S.filter?'<button class="link" data-a="filter" data-v="">הצגת הכול</button>':'<p class="hint">לחיצה על כרטיס למעלה מציגה רק אותו.</p>'}
+ <ul class="log">${ev.map(e=>`<li><small>${stamp(e.at)} · ${who[e.who]}${!S.filter&&(e.rid||e.item)?' · '+esc(e.rid?item(rep(e.rid)):e.item):''}</small>${esc(e.x)}${L&&e.cost!=null?` <span class="cost">${money(e.cost)}</span>`:''}${e.pic?photo(rep(e.rid).photo):''}</li>`).join('')}</ul>
+ <form data-f="entry" novalidate>${field('entry','הוספת הערה ליומן <small>(שני הצדדים יראו אותה, ואי אפשר למחוק)</small>',{max:400})}<button>הוספה ליומן</button></form></section>`;
+}
+
+/* ---------- render ---------- */
+const root=document.documentElement,dark=()=>(root.dataset.mode||root.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
+function paint(){
+ if(S.mode)root.dataset.mode=S.mode;
+ const d=dark(),b=$('theme'),t=d?'מעבר למצב בהיר':'מעבר למצב כהה';b.title=t;b.setAttribute('aria-label',t);
+ b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${d?'<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/>':'<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>'}</svg>`;
+}
+function render(moved){
+ tick();save();paint();
+ const inside=!!S.role,T=S.role==='tenant',w=S.reps.filter(r=>r.status==='waiting'&&!r.ask).length;
+ document.body.className=inside?'':'login';$('head').hidden=!inside;document.querySelector('nav').hidden=!inside;
+ if(!inside){$('app').innerHTML=loginView();if(moved){scrollTo(0,0);$('app').querySelector('h2').focus({preventScroll:true})}return}
+ $('head').className=S.role;$('who').textContent=DOOR[S.role][0]+' · הדוגמה 12/4';
+ $('nav').innerHTML=[['main',T?'דיווח':'לטיפול'+(w?` (${w})`:'')],['log','יומן']].map(([k,t])=>`<button data-a="tab" data-v="${k}" ${S.tab===k?'aria-current="page"':''}>${t}</button>`).join('');
+ $('app').innerHTML=(S.tab==='log'?logView():T?(S.draft?tenantFlow():rep(S.open)?tenantRep(rep(S.open)):tenantHome()):landlordHome())+
+ `<footer>אב טיפוס להדגמה. הנתונים לדוגמה נשמרים רק בדפדפן הזה, ולא נשלחות הודעות אמיתיות.<br>${S.sure?'למחוק את מה שהוספתם ולחזור להתחלה? <button class="link" data-a="reset">כן, לאפס</button> <button class="link" data-a="noreset">לא</button>':'<button class="link" data-a="sure">איפוס ההדגמה</button>'}</footer>`;
+ if(moved){scrollTo(0,0);$('app').querySelector('h2')?.focus({preventScroll:true})}
+}
+const act={
+ login(v){Object.assign(S,{role:v,tab:'main',open:null,draft:null,form:null,fv:{},filter:'',sure:false})},
+ out(){act.login(null);toast('')},
+ nopic(){delete S.draft.photo},
+ tab(v){S.tab=v;S.form=null;S.fv={};S.filter='';if(v==='main'){S.open=null;S.draft=null}},
+ start(v){S.draft={type:v,a:{},step:0};S.fv={}},
+ answer(v){const d=S.draft,q=questions(d)[d.step];d.a[q.k]=v;for(const x of TYPES[d.type].qs)if(x.if&&!x.if(d.a))delete d.a[x.k];d.step++;S.fv={}},
+ back(){if(S.fv.note!=null)S.draft.note=S.fv.note;S.fv={};if(S.draft.step)S.draft.step--;else S.draft=null},
+ home(){S.open=null},
+ open(v){S.open=+v;S.fv={}},
+ send(){const d=S.draft,t=now(),r={id:Math.max(0,...S.reps.map(r=>r.id))+1,type:d.type,a:d.a,note:d.note,photo:d.photo,at:t,wait:t,status:'waiting'};
+  S.reps.push(r);log(r,'tenant','דיווח: '+title(r)+(r.note?'. '+r.note:''),{pic:!!r.photo});const n=nth(r);if(n>1)log(r,'system',repeat(n));S.draft=null;S.open=r.id;toast('הדיווח נשלח לבעל הדירה')},
+ skip(){S.skew+=WAIT},
+ called(v){const r=rep(v);r.status='scheduled';r.sos=true;r.pro=pro(r)[0];r.when='בדרך, רק כדי לעצור את הנזק';log(r,'tenant','השוכר התקשר אל '+r.pro+', רק כדי לעצור את הנזק.')},
+ works(v){const r=rep(v);r.ok=true;log(r,'tenant',r.status==='fixed'?'השוכר אישר שהכול עובד.':'השוכר ראה את ההחלטה.');S.open=null;toast('נרשם ביומן')},
+ broken(v){const r=rep(v);r.status='waiting';r.wait=now();r.unlocked=r.sos=false;r.ask=null;log(r,'tenant','השוכר דיווח שהתקלה עדיין לא תוקנה.');toast('הדיווח נפתח מחדש')},
+ form(v,el){S.form={id:+v,k:el.dataset.k};S.fv={}},
+ cancel(){S.form=null;S.fv={}},
+ filter(v){S.filter=S.filter===v?'':v},
+ sure(){S.sure=true},noreset(){S.sure=false},
+ reset(){S=Object.assign(sample(),{role:S.role,mode:S.mode});toast('ההדגמה חזרה להתחלה')}
+};
+const submit={
+ text(f){act.answer(f.get('answer').trim())},
+ note(f){S.draft.note=f.get('note').trim();S.draft.step++},
+ reply(f,r){const x=f.get('reply').trim();log(r,'tenant','תשובה: '+x);r.reply=x;r.ask=null;r.wait=now();toast('התשובה נשלחה')},
+ approve(f,r){const [y,m,d]=f.get('date').split('-');r.status='scheduled';r.sos=false;r.ask=null;r.pro=f.get('pro').trim();r.when=new Date(+y,m-1,+d).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'})+', '+f.get('hour');
+  log(r,'landlord',`אושר. ${r.pro}, ${r.when}.${f.get('find')?' התבקשה בדיקה של הסיבה לפני התיקון.':''}`);toast('הביקור נקבע')},
+ ask(f,r){r.ask=f.get('ask').trim();log(r,'landlord','שאלה: '+r.ask);toast('השאלה נשלחה')},
+ decline(f,r){r.status='declined';r.ask=null;r.reason=f.get('reason').trim();log(r,'landlord','לא אושר. '+r.reason);toast('ההחלטה נשלחה לשוכר')},
+ close(f,r){r.status='fixed';r.sos=false;r.ok=false;r.cause=f.get('cause').trim();r.fix=f.get('fix').trim();const c=+num(f.get('cost'));r.cost=(r.cost||0)+c;log(r,'landlord',`תוקן. סיבה: ${r.cause}. מה נעשה: ${r.fix}.`,{cost:c});toast('התיקון נסגר')},
+ entry(f){log(null,S.role,'הערה: '+f.get('entry').trim(),{item:S.filter||undefined});toast('ההערה נוספה')}
+};
+const STAY=/^(filter|sure|noreset|form|cancel|skip|nopic)$/;
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a;
+ if(a==='theme'){S.mode=dark()?'light':'dark';save();paint();return}
+ act[a](b.dataset.v,b);render(!STAY.test(a));
+ if(a==='form')$('app').querySelector('form.box input,form.box textarea')?.focus();
+ if(a==='filter'&&S.filter)[...document.querySelectorAll('.svc')].find(x=>x.dataset.v===S.filter)?.focus({preventScroll:true});
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target,d=new FormData(f);
+ if(!check(f))return;
+ submit[f.dataset.f](d,rep(f.dataset.id));S.form=null;S.fv={};render(f.dataset.f!=='entry');
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.name){S.fv[t.name]=t.type==='checkbox'?t.checked:t.value;save();
+ const c=t.closest('.field')?.querySelector('.count');if(c)c.textContent=t.value.length+'/'+t.maxLength;
+ if(RULE[t.name]&&(t.hasAttribute('aria-invalid')||t.closest('.field').classList.contains('good'))){mark(t,RULE[t.name](t.value.trim()),true);const n=t.form.querySelectorAll('[aria-invalid]').length,p=t.form.querySelector('.sum');if(p){if(n)p.textContent=left(n);else p.remove()}}}});
+document.addEventListener('change',e=>{
+ if(e.target.id!=='pic'||!e.target.files[0])return;
+ const el=e.target,file=el.files[0],fail=m=>{mark(el,m);el.value=''};
+ if(!file.type.startsWith('image/'))return fail('זה לא קובץ תמונה. בחרו קובץ JPG או PNG.');
+ if(file.size>25e6)return fail('התמונה גדולה מדי. בחרו תמונה עד 25MB.');
+ const url=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);if(S.draft){S.draft.photo=c.toDataURL('image/jpeg',.65);render();toast('התמונה נוספה')}};
+ im.onerror=()=>fail('אי אפשר לפתוח את התמונה. נסו קובץ JPG או PNG.');im.src=url;
+});
+setInterval(()=>{if(S?.role&&!S.form&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)&&S.reps.some(r=>r.status==='waiting'&&urg(r)==='emergency'))render()},2e4);
+const boot=d=>{S=d?.reps?d:load()||sample();if(S.v!==2){S.v=2;act.login(null)}render()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
